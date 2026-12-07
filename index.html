@@ -21,6 +21,44 @@ async function seal(){let iv=crypto.getRandomValues(new Uint8Array(12)),c=await 
 async function persist(){localStorage.setItem(STORE,JSON.stringify(await seal()))}
 async function unlockBlob(blob,pass){let k=await derive(pass,unb64(blob.salt)),p=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(blob.iv)},k,unb64(blob.cipher));return {key:k,data:JSON.parse(dec.decode(p))}}
 $("unlockBtn").onclick=async()=>{let pass=$("password").value;if(pass.length<10){$("lockMsg").textContent="Use at least 10 characters.";return}try{let old=localStorage.getItem(STORE);if(old){let r=await unlockBlob(JSON.parse(old),pass);key=r.key;db=r.data;saltText=JSON.parse(old).salt}else{let s=crypto.getRandomValues(new Uint8Array(16));saltText=b64(s);key=await derive(pass,s);db={products:[],documents:[]};await persist()}$("password").value="";$("lock").classList.add("hidden");$("app").classList.remove("hidden");renderProducts();renderDocs()}catch(e){$("lockMsg").textContent="Incorrect password or damaged vault."}};
+$("unlockBtn").addEventListener("click", async () => {
+  const pass = $("password").value;
+
+  $("lockMsg").textContent = "Checking password...";
+
+  if (pass.length < 10) {
+    $("lockMsg").textContent = "Use at least 10 characters.";
+    return;
+  }
+
+  try {
+    const old = localStorage.getItem(STORE);
+
+    if (old) {
+      const r = await unlockBlob(JSON.parse(old), pass);
+      key = r.key;
+      db = r.data;
+      saltText = JSON.parse(old).salt;
+    } else {
+      const s = crypto.getRandomValues(new Uint8Array(16));
+      saltText = b64(s);
+      key = await derive(pass, s);
+      db = { products: [], documents: [] };
+      await persist();
+    }
+
+    $("password").value = "";
+    $("lock").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    renderProducts();
+    renderDocs();
+
+  } catch (e) {
+    console.error(e);
+    $("lockMsg").textContent =
+      "Error: " + (e.message || "Unable to open vault.");
+  }
+});
 if(localStorage.getItem(STORE)){$("lockTitle").textContent="Unlock owner vault";$("unlockBtn").textContent="Unlock vault"}
 $("lockNow").onclick=()=>{key=null;db={products:[],documents:[]};$("app").classList.add("hidden");$("lock").classList.remove("hidden");$("lockMsg").textContent="Locked."};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
