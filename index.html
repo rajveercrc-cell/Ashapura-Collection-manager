@@ -1,83 +1,533 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111"><title>Ashapura Manager</title><link rel="manifest" href="./manifest.json"><style>
-:root{--g:#d6b15e;--bg:#101010;--p:#1b1b1b}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f6f1e5;font:15px system-ui}header{padding:18px;background:#090909;border-bottom:1px solid var(--g)}h1,h2{color:var(--g);margin:0 0 10px}h1{font-size:21px}header p,.small{color:#aaa;font-size:12px}.wrap{max-width:850px;margin:auto;padding:14px}.card{background:var(--p);border:1px solid #383838;border-radius:12px;padding:14px;margin:12px 0}label{display:block;color:#ccc;font-size:13px;margin:9px 0 5px}input,textarea,button{width:100%;padding:11px;border-radius:8px;border:1px solid #555;background:#101010;color:white;font:inherit}button{background:var(--g);color:#17130a;font-weight:bold;border:0;margin-top:9px}.secondary{background:#333;color:white;border:1px solid #555}.danger{background:#702929;color:white}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row,nav{display:flex;gap:8px;margin:8px 0}.row>* ,nav>*{flex:1}.item{border-top:1px solid #444;padding:12px 0}strong{color:var(--g)}.hidden{display:none!important}.notice{background:#302817;padding:10px;border:1px solid #705b2b;border-radius:8px;font-size:12px}a{color:var(--g);overflow-wrap:anywhere}img.thumb{max-width:90px;max-height:90px;display:block}@media(max-width:520px){.grid{grid-template-columns:1fr}}
-</style></head><body><header><h1>ASHAPURA MANAGER</h1><p>PRIVATE EDITION · OWNER CONTROLLED</p></header><main class="wrap">
-<section id="lock" class="card"><h2 id="lockTitle">Create owner password</h2><p class="notice">Choose a strong password of 10+ characters. Records are encrypted in this browser on this device. If you forget the password and lose your backup, records cannot be recovered.</p><label>Owner password</label><input id="password" type="password" autocomplete="current-password"><button id="unlockBtn">Create secure vault</button><p id="lockMsg" class="small"></p></section>
-<section id="app" class="hidden"><div class="row"><button class="secondary" id="lockNow">Lock app</button><button class="secondary" id="backupBtn">Download encrypted backup</button></div><label class="small">Restore encrypted backup</label><input type="file" id="restoreFile" accept=".json,application/json"><nav><button data-tab="products">Products</button><button data-tab="documents">Family Vault</button><button data-tab="backup">Backup & Privacy</button></nav>
-<section id="products" class="tab card"><h2>Product management</h2><form id="productForm"><input type="hidden" id="productId"><div class="grid">
-<div><label>Title</label><input id="title" required placeholder="Dress"></div><div><label>Subtitle</label><input id="subtitle" placeholder="Anarkali Dress"></div>
-<div><label>Parent Code</label><input id="parentCode" placeholder="AC001"></div><div><label>Model Code</label><input id="modelCode" placeholder="ANK001"></div>
-<div><label>Category</label><input id="category"></div><div><label>Colours / variations</label><input id="colours" placeholder="Maroon, Black, Green"></div>
-<div><label>Sizes</label><input id="sizes" placeholder="M, L, XL, XXL"></div><div><label>Purchase price ₹</label><input id="purchase" type="number" min="0" step=".01"></div>
-<div><label>Selling price ₹</label><input id="selling" type="number" min="0" step=".01"></div><div><label>Total stock</label><input id="stock" type="number" min="0"></div></div>
-<label>Description / notes</label><textarea id="description"></textarea><label>Product photo</label><input id="productImage" type="file" accept="image/*"><div class="row"><button type="submit">Save product</button><button type="button" class="secondary" id="clearProduct">Clear</button></div></form>
-<label>Search title, parent code, model code, colour or category</label><input id="search" placeholder="Search products"><div id="productList"></div></section>
-<section id="documents" class="tab card hidden"><h2>Family identity document vault</h2><p class="notice">Only add documents with the owner's permission. Test with dummy files first. This starter app is not independently security-audited.</p><form id="docForm"><label>Family member</label><input id="member" required placeholder="Father"><label>Document title</label><input id="docTitle" required placeholder="Identity document"><label>Choose file</label><input id="docFile" type="file" required><button>Encrypt and save document</button></form><div id="docList"></div></section>
-<section id="backup" class="tab card hidden"><h2>Backup & privacy</h2><p>Data is encrypted in this browser. No cloud database or automatic upload is configured.</p><ul class="small"><li>Download backups manually and keep them safe.</li><li>Never share your password or backup file.</li><li>Clearing browser data can erase your local vault.</li><li>This starter has not had an independent security audit.</li></ul><button id="backupBtn2">Download encrypted backup</button><button class="danger" id="wipeBtn">Erase local vault</button></section></section></main>
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111">
+<title>Business Manager - Ashapura Collection</title>
+<style>
+:root{--g:#d6b15e;--bg:#101010;--p:#1b1b1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f6f1e5;font:15px system-ui}
+header{padding:18px;background:#090909;border-bottom:1px solid var(--g)}
+h1,h2{color:var(--g);margin:0 0 10px}
+h1{font-size:21px}
+header p,.small{color:#aaa;font-size:12px}
+.wrap{max-width:850px;margin:auto;padding:14px}
+.card{background:var(--p);border:1px solid #383838;border-radius:12px;padding:14px;margin:12px 0}
+label{display:block;color:#ccc;font-size:13px;margin:9px 0 5px}
+input,textarea,button{width:100%;padding:11px;border-radius:8px;border:1px solid #555;background:#101010;color:white;font:inherit}
+button{background:var(--g);color:#17130a;font-weight:bold;border:0;margin-top:9px}
+.secondary{background:#333;color:white;border:1px solid #555}
+.danger{background:#702929;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row,nav{display:flex;gap:8px;margin:8px 0}
+.row>* ,nav>*{flex:1}
+.item{border-top:1px solid #444;padding:12px 0}
+strong{color:var(--g)}
+.hidden{display:none!important}
+.notice{background:#302817;padding:10px;border:1px solid #705b2b;border-radius:8px;font-size:12px}
+a{color:var(--g);overflow-wrap:anywhere}
+img.thumb{max-width:90px;max-height:90px;display:block}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>ASHAPURA MANAGER</h1>
+<p>BUSINESS MANAGER · ASHAPURA COLLECTION</p>
+</header>
+
+<main class="wrap">
+
+<section id="lock" class="card">
+<h2 id="lockTitle">Create owner password</h2>
+<p class="notice">
+Choose a password of at least 10 characters.
+Your records are encrypted and stored in this browser on this device.
+Keep your password and backups safe.
+</p>
+<label>Owner password</label>
+<input id="password" type="password" autocomplete="current-password">
+<button id="unlockBtn" type="button">Create secure vault</button>
+<p id="lockMsg" class="small" aria-live="polite"></p>
+</section>
+
+<section id="app" class="hidden">
+
+<div class="row">
+<button class="secondary" id="lockNow">Lock app</button>
+<button class="secondary" id="backupBtn">Download encrypted backup</button>
+</div>
+
+<label class="small">Restore encrypted backup</label>
+<input type="file" id="restoreFile" accept=".json,application/json">
+
+<nav>
+<button data-tab="products">Products</button>
+<button data-tab="documents">Family Vault</button>
+<button data-tab="backup">Backup & Privacy</button>
+</nav>
+
+<section id="products" class="tab card">
+<h2>Product management</h2>
+
+<form id="productForm">
+<input type="hidden" id="productId">
+
+<div class="grid">
+<div><label>Title</label><input id="title" required placeholder="Dress"></div>
+<div><label>Subtitle</label><input id="subtitle" placeholder="Anarkali Dress"></div>
+<div><label>Parent Code</label><input id="parentCode" placeholder="AC001"></div>
+<div><label>Model Code</label><input id="modelCode" placeholder="ANK001"></div>
+<div><label>Category</label><input id="category"></div>
+<div><label>Colours / variations</label><input id="colours" placeholder="Maroon, Black, Green"></div>
+<div><label>Sizes</label><input id="sizes" placeholder="M, L, XL, XXL"></div>
+<div><label>Purchase price ₹</label><input id="purchase" type="number" min="0" step=".01"></div>
+<div><label>Selling price ₹</label><input id="selling" type="number" min="0" step=".01"></div>
+<div><label>Total stock</label><input id="stock" type="number" min="0"></div>
+</div>
+
+<label>Description / notes</label>
+<textarea id="description"></textarea>
+
+<label>Product photo</label>
+<input id="productImage" type="file" accept="image/*">
+
+<div class="row">
+<button type="submit">Save product</button>
+<button type="button" class="secondary" id="clearProduct">Clear</button>
+</div>
+</form>
+
+<label>Search products</label>
+<input id="search" placeholder="Search title, code, colour or category">
+<div id="productList"></div>
+</section>
+
+<section id="documents" class="tab card hidden">
+<h2>Family Vault</h2>
+<p class="notice">
+This starter vault is not independently security-audited.
+Do not store real identity documents or sensitive files here.
+Use dummy files for testing only.
+</p>
+<form id="docForm">
+<label>Family member</label>
+<input id="member" required placeholder="Father">
+<label>Document title</label>
+<input id="docTitle" required placeholder="Test document">
+<label>Choose dummy file</label>
+<input type="file" id="docFile" required>
+<button type="submit">Encrypt and save test file</button>
+</form>
+<div id="docList"></div>
+</section>
+
+<section id="backup" class="tab card hidden">
+<h2>Backup & privacy</h2>
+<p>Data is encrypted in this browser. This version does not sync data between phones.</p>
+<ul class="small">
+<li>Download backups regularly.</li>
+<li>Never share your password or backup file.</li>
+<li>Clearing browser data can erase your local vault.</li>
+<li>This starter has not had an independent security audit.</li>
+</ul>
+<button id="backupBtn2">Download encrypted backup</button>
+<button class="danger" id="wipeBtn">Erase local vault</button>
+</section>
+
+</section>
+</main>
+
 <script>
-const STORE="ashapura_manager_encrypted_v1", $=id=>document.getElementById(id), enc=new TextEncoder(), dec=new TextDecoder();let key=null,db={products:[],documents:[]},saltText="";
-function b64(a){let s="";a.forEach(x=>s+=String.fromCharCode(x));return btoa(s)}function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
-async function derive(pass,salt){let m=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:250000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
-async function seal(){let iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(JSON.stringify(db)));return {version:1,salt:saltText,iv:b64(iv),cipher:b64(new Uint8Array(c))}}
-async function persist(){localStorage.setItem(STORE,JSON.stringify(await seal()))}
-async function unlockBlob(blob,pass){let k=await derive(pass,unb64(blob.salt)),p=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(blob.iv)},k,unb64(blob.cipher));return {key:k,data:JSON.parse(dec.decode(p))}}
-$("unlockBtn").onclick=async()=>{let pass=$("password").value;if(pass.length<10){$("lockMsg").textContent="Use at least 10 characters.";return}try{let old=localStorage.getItem(STORE);if(old){let r=await unlockBlob(JSON.parse(old),pass);key=r.key;db=r.data;saltText=JSON.parse(old).salt}else{let s=crypto.getRandomValues(new Uint8Array(16));saltText=b64(s);key=await derive(pass,s);db={products:[],documents:[]};await persist()}$("password").value="";$("lock").classList.add("hidden");$("app").classList.remove("hidden");renderProducts();renderDocs()}catch(e){$("lockMsg").textContent="Incorrect password or damaged vault."}};
+"use strict";
+
+const STORE = "ashapura_manager_encrypted_v1";
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+let key = null;
+let db = {products:[], documents:[]};
+let saltText = "";
+
+function b64(a) {
+  let s = "";
+  a.forEach(x => s += String.fromCharCode(x));
+  return btoa(s);
+}
+
+function unb64(s) {
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+}
+
+async function derive(pass, salt) {
+  const m = await crypto.subtle.importKey(
+    "raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]
+  );
+
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt, iterations:250000, hash:"SHA-256"},
+    m,
+    {name:"AES-GCM", length:256},
+    false,
+    ["encrypt","decrypt"]
+  );
+}
+
+async function seal() {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+
+  const c = await crypto.subtle.encrypt(
+    {name:"AES-GCM", iv},
+    key,
+    enc.encode(JSON.stringify(db))
+  );
+
+  return {
+    version:1,
+    salt:saltText,
+    iv:b64(iv),
+    cipher:b64(new Uint8Array(c))
+  };
+}
+
+async function persist() {
+  localStorage.setItem(STORE, JSON.stringify(await seal()));
+}
+
+async function unlockBlob(blob, pass) {
+  const k = await derive(pass, unb64(blob.salt));
+
+  const p = await crypto.subtle.decrypt(
+    {name:"AES-GCM", iv:unb64(blob.iv)},
+    k,
+    unb64(blob.cipher)
+  );
+
+  return {
+    key:k,
+    data:JSON.parse(dec.decode(p))
+  };
+}
+
+function showError(message) {
+  $("lockMsg").textContent = message;
+}
+
 $("unlockBtn").addEventListener("click", async () => {
   const pass = $("password").value;
-
-  $("lockMsg").textContent = "Checking password...";
+  const button = $("unlockBtn");
 
   if (pass.length < 10) {
-    $("lockMsg").textContent = "Use at least 10 characters.";
+    showError("Please use at least 10 characters.");
     return;
   }
+
+  if (!window.crypto || !crypto.subtle) {
+    showError("Secure encryption is unavailable. Open this website in updated Chrome.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Opening vault...";
+  showError("Please wait...");
 
   try {
     const old = localStorage.getItem(STORE);
 
     if (old) {
-      const r = await unlockBlob(JSON.parse(old), pass);
-      key = r.key;
-      db = r.data;
-      saltText = JSON.parse(old).salt;
+      const blob = JSON.parse(old);
+      const result = await unlockBlob(blob, pass);
+
+      key = result.key;
+      db = result.data;
+      saltText = blob.salt;
+
     } else {
-      const s = crypto.getRandomValues(new Uint8Array(16));
-      saltText = b64(s);
-      key = await derive(pass, s);
-      db = { products: [], documents: [] };
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+
+      saltText = b64(salt);
+      key = await derive(pass, salt);
+      db = {products:[], documents:[]};
+
       await persist();
     }
 
     $("password").value = "";
     $("lock").classList.add("hidden");
     $("app").classList.remove("hidden");
+
     renderProducts();
     renderDocs();
 
-  } catch (e) {
-    console.error(e);
-    $("lockMsg").textContent =
-      "Error: " + (e.message || "Unable to open vault.");
+  } catch (error) {
+    console.error("Vault error:", error);
+    showError(
+      "Could not open vault. Check your password or browser storage. " +
+      (error.message || "")
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = localStorage.getItem(STORE)
+      ? "Unlock vault"
+      : "Create secure vault";
   }
 });
-if(localStorage.getItem(STORE)){$("lockTitle").textContent="Unlock owner vault";$("unlockBtn").textContent="Unlock vault"}
-$("lockNow").onclick=()=>{key=null;db={products:[],documents:[]};$("app").classList.add("hidden");$("lock").classList.remove("hidden");$("lockMsg").textContent="Locked."};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function readFile(f){return new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})}
-function clearProduct(){$("productForm").reset();$("productId").value=""}$("clearProduct").onclick=clearProduct;
-$("productForm").onsubmit=async e=>{e.preventDefault();let id=$("productId").value||crypto.randomUUID(),old=db.products.find(x=>x.id===id),image=old?.image||"",f=$("productImage").files[0];if(f)image=await readFile(f);let p={id,image};["title","subtitle","parentCode","modelCode","category","colours","sizes","purchase","selling","stock","description"].forEach(k=>p[k]=$(k).value);let i=db.products.findIndex(x=>x.id===id);if(i<0)db.products.unshift(p);else db.products[i]=p;await persist();clearProduct();renderProducts()};
-function renderProducts(){let q=$("search").value.toLowerCase(),a=db.products.filter(p=>Object.values(p).join(" ").toLowerCase().includes(q));$("productList").innerHTML=a.length?a.map(p=>`<div class="item"><strong>${esc(p.title)}</strong> — ${esc(p.subtitle)}<div class="small">Parent: ${esc(p.parentCode)} · Model: ${esc(p.modelCode)}</div><div class="small">Colours: ${esc(p.colours)} · Sizes: ${esc(p.sizes)}</div><div class="small">Buy ₹${esc(p.purchase)} · Sell ₹${esc(p.selling)} · Stock ${esc(p.stock)}</div>${p.image?`<img class="thumb" src="${p.image}">`:""}<p class="small">${esc(p.description)}</p><div class="row"><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="danger" onclick="deleteProduct('${p.id}')">Delete</button></div></div>`).join(""):"<p class='small'>No products added yet.</p>"}
-window.editProduct=id=>{let p=db.products.find(x=>x.id===id);["title","subtitle","parentCode","modelCode","category","colours","sizes","purchase","selling","stock","description"].forEach(k=>$(k).value=p[k]||"");$("productId").value=id;scrollTo(0,0)};
-window.deleteProduct=async id=>{if(confirm("Delete this product?")){db.products=db.products.filter(x=>x.id!==id);await persist();renderProducts()}};$("search").oninput=renderProducts;
-$("docForm").onsubmit=async e=>{e.preventDefault();let f=$("docFile").files[0];db.documents.unshift({id:crypto.randomUUID(),member:$("member").value,title:$("docTitle").value,name:f.name,data:await readFile(f),added:new Date().toLocaleDateString()});await persist();$("docForm").reset();renderDocs()};
-function renderDocs(){$("docList").innerHTML=db.documents.length?db.documents.map(d=>`<div class="item"><strong>${esc(d.title)}</strong><div class="small">${esc(d.member)} · ${esc(d.name)} · ${esc(d.added)}</div><a href="${d.data}" download="${esc(d.name)}">Open / download</a><button class="danger" onclick="deleteDoc('${d.id}')">Delete</button></div>`).join(""):"<p class='small'>No documents saved.</p>"}
-window.deleteDoc=async id=>{if(confirm("Delete document?")){db.documents=db.documents.filter(x=>x.id!==id);await persist();renderDocs()}};
-async function backup(){let v=localStorage.getItem(STORE);if(!v){alert("No vault found.");return}let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([v],{type:"application/json"}));a.download="ashapura-encrypted-backup.json";a.click();URL.revokeObjectURL(a.href)}
-$("backupBtn").onclick=backup;$("backupBtn2").onclick=backup;
-$("restoreFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let b=JSON.parse(await f.text()),p=prompt("Enter the backup password"),r=await unlockBlob(b,p);db=r.data;key=r.key;saltText=b.salt;localStorage.setItem(STORE,JSON.stringify(b));$("lock").classList.add("hidden");$("app").classList.remove("hidden");renderProducts();renderDocs();alert("Backup restored.")}catch(x){alert("Restore failed. Check password and file.")}e.target.value=""};
-$("wipeBtn").onclick=()=>{if(confirm("Permanently erase this device's vault?")){localStorage.removeItem(STORE);location.reload()}};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden")});
-if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
-if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+try {
+  if (localStorage.getItem(STORE)) {
+    $("lockTitle").textContent = "Unlock owner vault";
+    $("unlockBtn").textContent = "Unlock vault";
+  }
+} catch (error) {
+  showError("Browser storage is unavailable.");
+}
+
+$("lockNow").onclick = () => {
+  key = null;
+  db = {products:[], documents:[]};
+  $("app").classList.add("hidden");
+  $("lock").classList.remove("hidden");
+  showError("Vault locked.");
+};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+}[c]));
+
+function readFile(f) {
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = no;
+    r.readAsDataURL(f);
+  });
+}
+
+function clearProduct() {
+  $("productForm").reset();
+  $("productId").value = "";
+}
+
+$("clearProduct").onclick = clearProduct;
+
+$("productForm").onsubmit = async e => {
+  e.preventDefault();
+
+  try {
+    const id = $("productId").value || crypto.randomUUID();
+    const old = db.products.find(x => x.id === id);
+    let image = old?.image || "";
+    const f = $("productImage").files[0];
+
+    if (f) image = await readFile(f);
+
+    const p = {id, image};
+
+    [
+      "title","subtitle","parentCode","modelCode","category",
+      "colours","sizes","purchase","selling","stock","description"
+    ].forEach(k => p[k] = $(k).value);
+
+    const i = db.products.findIndex(x => x.id === id);
+
+    if (i < 0) db.products.unshift(p);
+    else db.products[i] = p;
+
+    await persist();
+    clearProduct();
+    renderProducts();
+
+  } catch (error) {
+    alert("Could not save product: " + error.message);
+  }
+};
+
+function renderProducts() {
+  const q = $("search").value.toLowerCase();
+
+  const a = db.products.filter(p =>
+    Object.values(p).join(" ").toLowerCase().includes(q)
+  );
+
+  $("productList").innerHTML = a.length
+    ? a.map(p => `
+      <div class="item">
+        <strong>${esc(p.title)}</strong> — ${esc(p.subtitle)}
+        <div class="small">Parent: ${esc(p.parentCode)} · Model: ${esc(p.modelCode)}</div>
+        <div class="small">Colours: ${esc(p.colours)} · Sizes: ${esc(p.sizes)}</div>
+        <div class="small">Buy ₹${esc(p.purchase)} · Sell ₹${esc(p.selling)} · Stock ${esc(p.stock)}</div>
+        ${p.image ? `<img class="thumb" src="${p.image}">` : ""}
+        <p class="small">${esc(p.description)}</p>
+        <div class="row">
+          <button class="secondary" onclick="editProduct('${p.id}')">Edit</button>
+          <button class="danger" onclick="deleteProduct('${p.id}')">Delete</button>
+        </div>
+      </div>
+    `).join("")
+    : "<p class='small'>No products added yet.</p>";
+}
+
+window.editProduct = id => {
+  const p = db.products.find(x => x.id === id);
+  if (!p) return;
+
+  [
+    "title","subtitle","parentCode","modelCode","category",
+    "colours","sizes","purchase","selling","stock","description"
+  ].forEach(k => $(k).value = p[k] || "");
+
+  $("productId").value = id;
+  scrollTo(0,0);
+};
+
+window.deleteProduct = async id => {
+  if (confirm("Delete this product?")) {
+    db.products = db.products.filter(x => x.id !== id);
+    await persist();
+    renderProducts();
+  }
+};
+
+$("search").oninput = renderProducts;
+
+$("docForm").onsubmit = async e => {
+  e.preventDefault();
+
+  try {
+    const f = $("docFile").files[0];
+
+    db.documents.unshift({
+      id:crypto.randomUUID(),
+      member:$("member").value,
+      title:$("docTitle").value,
+      name:f.name,
+      data:await readFile(f),
+      added:new Date().toLocaleDateString()
+    });
+
+    await persist();
+    $("docForm").reset();
+    renderDocs();
+
+  } catch (error) {
+    alert("Could not save file: " + error.message);
+  }
+};
+
+function renderDocs() {
+  $("docList").innerHTML = db.documents.length
+    ? db.documents.map(d => `
+      <div class="item">
+        <strong>${esc(d.title)}</strong>
+        <div class="small">${esc(d.member)} · ${esc(d.name)} · ${esc(d.added)}</div>
+        <a href="${d.data}" download="${esc(d.name)}">Open / download</a>
+        <button class="danger" onclick="deleteDoc('${d.id}')">Delete</button>
+      </div>
+    `).join("")
+    : "<p class='small'>No test files saved.</p>";
+}
+
+window.deleteDoc = async id => {
+  if (confirm("Delete this file?")) {
+    db.documents = db.documents.filter(x => x.id !== id);
+    await persist();
+    renderDocs();
+  }
+};
+
+async function backup() {
+  const v = localStorage.getItem(STORE);
+
+  if (!v) {
+    alert("No vault found.");
+    return;
+  }
+
+  const a = document.createElement("a");
+  const url = URL.createObjectURL(
+    new Blob([v], {type:"application/json"})
+  );
+
+  a.href = url;
+  a.download = "ashapura-encrypted-backup.json";
+  a.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$("backupBtn").onclick = backup;
+$("backupBtn2").onclick = backup;
+
+$("restoreFile").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+
+  try {
+    const b = JSON.parse(await f.text());
+    const p = prompt("Enter the backup password");
+
+    if (p === null) return;
+
+    const r = await unlockBlob(b, p);
+
+    db = r.data;
+    key = r.key;
+    saltText = b.salt;
+
+    localStorage.setItem(STORE, JSON.stringify(b));
+
+    $("lock").classList.add("hidden");
+    $("app").classList.remove("hidden");
+
+    renderProducts();
+    renderDocs();
+
+    alert("Backup restored.");
+
+  } catch (error) {
+    alert("Restore failed. Check the password and backup file.");
+  }
+
+  e.target.value = "";
+};
+
+$("wipeBtn").onclick = () => {
+  if (confirm("Permanently erase this device's vault?")) {
+    localStorage.removeItem(STORE);
+    location.reload();
+  }
+};
+
+document.querySelectorAll("nav button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll(".tab").forEach(t =>
+      t.classList.add("hidden")
+    );
+
+    $(b.dataset.tab).classList.remove("hidden");
+  };
+});
+
+// Remove the old service-worker registration during troubleshooting.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations()
+    .then(registrations => {
+      registrations.forEach(registration => registration.unregister());
+    })
+    .catch(error => console.log(error));
+}
 </script>
-</script></body></html>
+
+</body>
+  </html>
+  
