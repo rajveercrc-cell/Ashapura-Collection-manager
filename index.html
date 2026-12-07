@@ -39,4 +39,5 @@ $("restoreFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let
 $("wipeBtn").onclick=()=>{if(confirm("Permanently erase this device's vault?")){localStorage.removeItem(STORE);location.reload()}};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden")});
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+<script type="module" src="./app.js"></script>
 </script></body></html>
